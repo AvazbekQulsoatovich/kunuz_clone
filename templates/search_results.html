@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Qidiruv natijalari{% endblock %}
+{% block content %}
+  <h4 class="mb-4">Natijalar: "{{ query }}"</h4>
+  {% if results %}
+    <div class="row">
+      {% for article in results %}
+        <div class="col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ article.title }}</h5>
+              <p class="card-text text-muted">{{ article.summary|truncatewords:20 }}</p>
+              <a href="{{ article.get_absolute_url }}" class="btn btn-sm btn-warning">Batafsil</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Hech qanday yangilik topilmadi.</p>
+  {% endif %}
+{% endblock %}

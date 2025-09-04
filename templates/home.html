@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Bosh sahifa{% endblock %}
+{% block content %}
+
+<!-- Featured Post -->
+{% if featured %}
+<div class="row mb-5">
+  <div class="col-12">
+    <a href="{{ featured.get_absolute_url }}" class="text-decoration-none text-body">
+      <div class="featured-post rounded overflow-hidden shadow-lg position-relative">
+        {% if featured.image %}
+          <img src="{{ featured.image.url }}" class="w-100 featured-img" alt="">
+        {% elif featured.video_url %}
+          <div class="ratio ratio-16x9">
+            <iframe src="{{ featured.get_embed_url }}" frameborder="0" allowfullscreen></iframe>
+          </div>
+        {% endif %}
+        <!-- Matn -->
+        <div class="featured-text p-3">
+          <span class="badge bg-primary mb-2">{{ featured.get_category_display }}</span>
+          <h2 class="fw-bold">{{ featured.title }}</h2>
+          <p>{{ featured.body|truncatechars:150 }}</p>
+          <small class="text-muted">
+            {{ featured.created_at|date:"Y-m-d H:i" }} • {{ featured.views }} marta o‘qildi
+          </small>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<!-- Latest Posts -->
+<h4 class="mb-3 fw-bold">So‘nggi yangiliklar</h4>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4 mb-4">
+  {% for p in latest %}
+  <div class="col">
+    <a href="{{ p.get_absolute_url }}" class="text-decoration-none text-body">
+      <div class="card h-100 border-0 shadow-sm rounded overflow-hidden hover-card bg-body">
+        {% if p.image %}
+          <img src="{{ p.image.url }}" class="card-img-top" style="height:200px; object-fit:cover;" alt="">
+        {% elif p.video_url %}
+          <div class="ratio ratio-16x9">
+            <iframe src="{{ p.get_embed_url }}" frameborder="0" allowfullscreen></iframe>
+          </div>
+        {% endif %}
+        <div class="card-body">
+          <span class="badge bg-secondary">{{ p.get_category_display }}</span>
+          <h6 class="card-title mt-2 fw-semibold">{{ p.title }}</h6>
+          <small class="text-muted">
+            {{ p.created_at|date:"Y-m-d H:i" }} • {{ p.views }} o‘qildi
+          </small>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<style>
+/* Featured post rasm */
+.featured-post .featured-img {
+  width: 100%;
+  height: auto;
+  max-height: 600px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Matn overlay (desktop) */
+.featured-post .featured-text {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 2rem;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+}
+
+/* Mobile: matn rasm ostida */
+@media (max-width: 767px) {
+  .featured-post .featured-text {
+    position: static;
+    background: none;
+    color: inherit;
+    padding: 1rem 0;
+  }
+}
+
+/* Hover effekt latest posts */
+.hover-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+/* Dark mode */
+body.dark .card,
+body.dark .featured-post {
+  background-color: #1e1e1e !important;
+  color: #f1f1f1 !important;
+}
+body.dark .card .text-muted {
+  color: #bbb !important;
+}
+body.dark a.text-body {
+  color: #f1f1f1 !important;
+}
+body.dark a.text-body:hover {
+  color: #ffb84d !important;
+}
+</style>
+
+{% endblock %}

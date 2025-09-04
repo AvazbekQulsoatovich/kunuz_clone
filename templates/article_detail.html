@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Asosiy maqola -->
+  <div class="col-lg-8">
+    <article class="mb-5 p-3 p-md-4 bg-body shadow rounded">
+      <span class="badge bg-primary px-3 py-2">{{ article.get_category_display }}</span>
+      <h1 class="mt-3 fw-bold">{{ article.title }}</h1>
+      <div class="text-muted mb-3 small article-meta">
+        👤 <strong> Muallif: {{ article.author }}</strong><br>
+        <i class="far fa-calendar-alt text-primary"></i> {{ article.created_at|date:"Y-m-d H:i" }}
+        • <i class="far fa-eye text-success"></i>
+          <span class="views-count">{{ article.views }}</span> marta o‘qildi
+      </div>
+
+      {% if article.image %}
+        <img src="{{ article.image.url }}"
+             class="img-fluid rounded shadow-sm mb-4 w-100 hover-zoom" alt="">
+      {% endif %}
+
+      <div class="fs-5 lh-lg article-body" style="white-space:pre-line">{{ article.body }}</div>
+
+      <!-- Ulashish tugmalari -->
+      <div class="mt-4 pt-3 border-top">
+        <span class="fw-bold me-2">Ulashish:</span>
+        <a href="#" class="btn btn-sm btn-outline-primary me-1"><i class="fab fa-telegram"></i> Telegram</a>
+        <a href="#" class="btn btn-sm btn-outline-info me-1"><i class="fab fa-twitter"></i> Twitter</a>
+        <a href="#" class="btn btn-sm btn-outline-primary"><i class="fab fa-facebook"></i> Facebook</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- O‘xshash maqolalar -->
+  <div class="col-lg-4">
+    <div class="p-3 bg-body shadow-sm rounded related-container">
+      <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">O‘xshash maqolalar</h5>
+      {% for a in related %}
+      <div class="d-flex mb-3 related-card p-2 rounded">
+        {% if a.image %}
+          <img src="{{ a.image.url }}" alt=""
+               class="rounded me-3" style="width:90px; height:60px; object-fit:cover;">
+        {% endif %}
+        <div>
+          <a class="text-decoration-none fw-semibold d-block mb-1" href="{{ a.get_absolute_url }}">
+            {{ a.title|truncatechars:70 }}
+          </a>
+          <div class="text-muted small">
+            <i class="far fa-calendar-alt"></i> {{ a.created_at|date:"Y-m-d" }}
+            • <i class="far fa-eye"></i> {{ a.views }}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted">O‘xshash maqolalar topilmadi.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>
+/* Zoom effekt */
+.hover-zoom {
+  transition: transform .3s ease;
+}
+.hover-zoom:hover {
+  transform: scale(1.02);
+}
+
+/* O‘xshash kartalar hover */
+.related-card {
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+.related-card:hover {
+  background: #f8f9fa;
+  transform: translateY(-2px);
+}
+
+/* Dark mode uchun */
+body.dark article,
+body.dark .related-container {
+  background: #1e1e1e !important;
+  color: #f1f1f1 !important;
+}
+body.dark .related-card:hover {
+  background: #2a2a2a;
+}
+body.dark a {
+  color: #ffb84d;
+}
+body.dark a:hover {
+  color: #ffa500;
+}
+body.dark .text-muted {
+  color: #bbb !important;
+}
+</style>
+
+<script>
+// Cookie ichidan CSRF token olish funksiyasi
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + "=")) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie("csrftoken");
+
+// 20 soniyadan keyin views +1
+document.addEventListener("DOMContentLoaded", function() {
+    let incremented = false;
+    setTimeout(function() {
+        if (!incremented) {
+            fetch("{% url 'increment_view' 'article' article.pk %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrftoken,
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.views) {
+                    document.querySelector(".views-count").textContent = data.views;
+                }
+            })
+            .catch(error => console.error("Xato:", error));
+            incremented = true;
+        }
+    }, 20000);
+});
+</script>
+{% endblock %}
